@@ -5,10 +5,14 @@
 
 #include <gba.h>
 
+#ifdef INCLUDE_EMERALD_SAVE
 #include "emerald_save.h"
+#define GEN3_SAVE_DATA emerald_save
+#elif INCLUDE_SAPPHIRE_SAVE
+#include "sapphire_save.h"
+#define GEN3_SAVE_DATA sapphire_save
+#endif
 
-// why is this not already typedef'd???
-typedef uint64_t u64;
 
 #define NO_UNROLL _Pragma("GCC unroll 0")
 #define FORCE_INLINE inline __attribute__((always_inline))
@@ -173,6 +177,11 @@ IWRAM_CODE static u16 GetSaveInterruptPoint(u8 sectorNum)
 		}
 
 		numFFs++;
+
+		if (i == 0)
+		{
+			break;
+		}
 	}
 
 	return FLASH_BYTES_PER_SECTOR - numFFs;
@@ -182,8 +191,8 @@ IWRAM_CODE static void ReportSaveSectorInfo(void)
 {
 	printf("Sect|CChk|SChk|ID   |IntPnt\n");
 
-	// only check the first 13 sectors (save slot 1)
-	NO_UNROLL for (u8 i = 0; i < 13; i++)
+	// only check the first 14 sectors (save slot 1)
+	NO_UNROLL for (u8 i = 0; i < 14; i++)
 	{
 		u8 sectorNum = i;
 		if (sectorNum >= FLASH_SECTORS_PER_BANK)
@@ -205,10 +214,14 @@ IWRAM_CODE static void ReportSaveSectorInfo(void)
 	}
 }
 
-IWRAM_CODE static void WriteEmeraldSave(void)
+IWRAM_CODE static void WriteGen3Save(void)
 {
 	printf(CON_CLS());
+#ifdef INCLUDE_EMERALD_SAVE
 	printf("Writing Emerald save");
+#elif INCLUDE_SAPPHIRE_SAVE
+	printf("Writing R/S save");
+#endif
 
 	NO_UNROLL for (u8 i = 0; i < FLASH_SECTOR_COUNT; i++)
 	{
@@ -230,7 +243,7 @@ IWRAM_CODE static void WriteEmeraldSave(void)
 
 		NO_UNROLL for (u16 j = 0; j < FLASH_BYTES_PER_SECTOR; j++)
 		{
-			u8 b = emerald_save[(i << FLASH_SECTOR_SHIFT) + j];
+			u8 b = GEN3_SAVE_DATA[(i << FLASH_SECTOR_SHIFT) + j];
 			while (!ProgramByte(sectorNum, j, b))
 			{
 				// wait until the byte is written
@@ -290,7 +303,11 @@ IWRAM_CODE int main()
 		ReportFlashType();
 		ReportSaveSectorInfo();
 
+#ifdef INCLUDE_EMERALD_SAVE
 		printf("\n\n\nABSS -> Write Emerald Save");
+#elif INCLUDE_SAPPHIRE_SAVE
+		printf("\n\n\nABSS -> Write R/S Save");
+#endif
 
 		while (true)
 		{
@@ -300,7 +317,7 @@ IWRAM_CODE int main()
 			{
 				if (!waiting_for_abss_release)
 				{
-					WriteEmeraldSave();
+					WriteGen3Save();
 					waiting_for_abss_release = true;
 					break;
 				}

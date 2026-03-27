@@ -26,3 +26,11 @@ target_compile_definitions(RubySapphireSaveCorruptionToolROM PRIVATE INCLUDE_SAP
 gba_create_rom(RubySapphireSaveCorruptionToolMB MULTIBOOT PAD)
 # AXPE is Sapphire's game code, use it for emu autodetection
 gba_create_rom(RubySapphireSaveCorruptionToolROM PAD GAMECODE AXPE)
+
+add_executable(FireRedSaveCorruptionToolMB main.c)
+add_executable(FireRedSaveCorruptionToolROM main.c)
+target_compile_definitions(FireRedSaveCorruptionToolMB PRIVATE INCLUDE_FIRERED_SAVE)
+target_compile_definitions(FireRedSaveCorruptionToolROM PRIVATE INCLUDE_FIRERED_SAVE)
+gba_create_rom(FireRedSaveCorruptionToolMB MULTIBOOT PAD)
+# BPRE is FireRed's game code, use it for emu autodetection
+gba_create_rom(FireRedSaveCorruptionToolROM PAD GAMECODE BPRE)

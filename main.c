@@ -11,6 +11,9 @@
 #elif INCLUDE_SAPPHIRE_SAVE
 #include "sapphire_save.h"
 #define GEN3_SAVE_DATA sapphire_save
+#elif INCLUDE_FIRERED_SAVE
+#include "firered_save.h"
+#define GEN3_SAVE_DATA firered_save
 #endif
 
 
@@ -221,6 +224,8 @@ IWRAM_CODE static void WriteGen3Save(void)
 	printf("Writing Emerald save");
 #elif INCLUDE_SAPPHIRE_SAVE
 	printf("Writing R/S save");
+#elif INCLUDE_FIRERED_SAVE
+	printf("Writing FireRed save");
 #endif
 
 	NO_UNROLL for (u8 i = 0; i < FLASH_SECTOR_COUNT; i++)
@@ -307,6 +312,8 @@ IWRAM_CODE int main()
 		printf("\n\n\nABSS -> Write Emerald Save");
 #elif INCLUDE_SAPPHIRE_SAVE
 		printf("\n\n\nABSS -> Write R/S Save");
+#elif INCLUDE_FIRERED_SAVE
+		printf("\n\n\nABSS -> Write FireRed Save");
 #endif
 
 		while (true)
